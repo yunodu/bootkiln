@@ -2,6 +2,16 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org); the release workflow publishes the section of the tagged version as the release notes.
 
+## [0.2.0] - 2026-12-27
+
+### Fixed
+
+- Windows 11 downloads: automatically fall back to Microsoft's official static CDN (25H2 Build 26200.6584, all 38 languages with official SHA-256 checksums) whenever Microsoft's dynamic download page refuses the request (e.g. `SentinelReject`, error `715-123130`, VPN/IP blocks, or DNS blockers on `vlscppe`/`ov-df`).
+- Hardened the live Microsoft download flow: send `Referer` on both connector requests, pause before the `ov-df` telemetry reply, parse top-level `"Errors"` payloads, verify generated links before committing, and retry transient HTTP errors.
+- Avoid burning Microsoft's rate limit in the GUI: opening **Download an OS** and switching Windows languages now preview from the cached page and resolve the download link only when a download starts, while resuming static CDN downloads reuses the non-expiring URL directly.
+- Show the underlying error message when clicking an unavailable entry in the OS catalog.
+- Accept locale codes (e.g. `de-DE`) and aliases (e.g. `English International`) in `bootkiln download windows11 --lang`.
+
 ## [0.1.0] - 2026-10-25
 
 First release. Windows 10 / 11 and Linux, x64.

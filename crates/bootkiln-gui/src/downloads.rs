@@ -56,6 +56,15 @@ pub fn default_windows_language() -> String {
 }
 
 #[tauri::command]
+pub async fn preview_release(id: String, language: Option<String>) -> Result<Release, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        bootkiln_catalog::preview(&id, language.as_deref()).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 pub async fn resolve_release(id: String, language: Option<String>) -> Result<Release, String> {
     tauri::async_runtime::spawn_blocking(move || {
         bootkiln_catalog::resolve(&id, language.as_deref()).map_err(|e| e.to_string())

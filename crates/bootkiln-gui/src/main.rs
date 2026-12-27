@@ -364,6 +364,7 @@ fn main() {
             eject_drive,
             downloads::catalog_entries,
             downloads::default_windows_language,
+            downloads::preview_release,
             downloads::resolve_release,
             downloads::start_download,
             downloads::pause_download,

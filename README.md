@@ -54,7 +54,7 @@ Every entry queries the vendor's official release index live and verifies the do
 | `debian` | Debian netinst | `cdimage.debian.org` |
 | `debian-live-kde` | Debian Live KDE | `cdimage.debian.org` |
 | `arch` | Arch Linux | `geo.mirror.pkgbuild.com` |
-| `windows11` | Windows 11 x64 (Home / Pro / Education) | Microsoft download servers |
+| `windows11` | Windows 11 x64 (Home / Pro / Education) | Microsoft download servers (with static Microsoft CDN fallback) |
 
 Downloaded ISOs are saved in `downloads\` next to the executable on Windows and `~/Downloads/bootkiln` on Linux.
 

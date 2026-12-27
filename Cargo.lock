@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "bootkiln-catalog"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "regex-lite",
  "serde",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "bootkiln-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "bootkiln-catalog",
@@ -362,7 +362,7 @@ dependencies = [
 
 [[package]]
 name = "bootkiln-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "fatfs",
  "thiserror 2.0.21",
@@ -370,7 +370,7 @@ dependencies = [
 
 [[package]]
 name = "bootkiln-gui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bootkiln-catalog",
  "bootkiln-core",
@@ -385,7 +385,7 @@ dependencies = [
 
 [[package]]
 name = "bootkiln-platform"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bootkiln-core",
  "libc",

@@ -124,6 +124,8 @@ export interface DownloadFinished {
 
 export const catalogEntries = () => invoke<CatalogEntry[]>("catalog_entries");
 export const defaultWindowsLanguage = () => invoke<string>("default_windows_language");
+export const previewRelease = (id: string, language: string | null) =>
+  invoke<Release>("preview_release", { id, language });
 export const resolveRelease = (id: string, language: string | null) =>
   invoke<Release>("resolve_release", { id, language });
 export const startDownload = (release: Release) => invoke<void>("start_download", { release });

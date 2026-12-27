@@ -28,6 +28,7 @@ export const t = {
   catalogPick: "Choose an operating system",
   catalogClose: "Close",
 
+  downloadResolving: "Getting download link…",
   downloadChecking: "Checking the existing download…",
   downloadOf: (done: string, total: string) => `${done} of ${total}`,
   downloadPaused: "Paused",

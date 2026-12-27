@@ -15,4 +15,4 @@ clap = { version = "4.6.7", features = ["derive"] }
 indicatif = "0.18.6"
 bootkiln-core = { path = "../bootkiln-core" }
 bootkiln-platform = { path = "../bootkiln-platform" }
-bootkiln-catalog = { version = "0.1.0", path = "../bootkiln-catalog" }
+bootkiln-catalog = { path = "../bootkiln-catalog" }

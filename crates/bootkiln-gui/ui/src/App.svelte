@@ -177,12 +177,24 @@
     }
   }
 
+  const resolveTokens: Record<string, number> = {};
+  let downloadToken = 0;
+
+  function isExpiringMicrosoftUrl(url: string): boolean {
+    return url.startsWith("https://software.download.prss.microsoft.com/");
+  }
+
   function resolveEntry(entry: api.CatalogEntry) {
+    const token = (resolveTokens[entry.id] = (resolveTokens[entry.id] ?? 0) + 1);
     resolved[entry.id] = { state: "loading" };
     api
-      .resolveRelease(entry.id, entry.windows ? windowsLanguage : null)
-      .then((release) => (resolved[entry.id] = { state: "ok", release }))
-      .catch((e) => (resolved[entry.id] = { state: "error", error: String(e) }));
+      .previewRelease(entry.id, entry.windows ? windowsLanguage : null)
+      .then((release) => {
+        if (resolveTokens[entry.id] === token) resolved[entry.id] = { state: "ok", release };
+      })
+      .catch((e) => {
+        if (resolveTokens[entry.id] === token) resolved[entry.id] = { state: "error", error: String(e) };
+      });
   }
 
   async function openCatalog() {
@@ -194,7 +206,7 @@
     entries.filter((e) => resolved[e.id]?.state !== "ok").forEach(resolveEntry);
   }
 
-  // A new Windows language needs a new link and checksum.
+  // Switching the Windows language updates the preview from the cached page (no connector API call).
   $effect(() => {
     const language = windowsLanguage;
     const windows = entries.find((e) => e.windows);
@@ -203,47 +215,60 @@
   });
 
   async function beginDownload(release: api.Release, entry: api.CatalogEntry) {
+    const token = ++downloadToken;
     catalogOpen = false;
     downloading = { release, entry };
+    const needsResolve = !release.url;
     download = {
       name: entry.name,
       version: release.version,
       color: entry.color,
       status: "running",
-      stage: "downloading",
+      stage: needsResolve ? "resolving" : "downloading",
       done: 0,
       total: release.size ?? 0,
       error: null,
     };
+    if (needsResolve) {
+      try {
+        release = await api.resolveRelease(entry.id, release.language);
+      } catch (e) {
+        if (token === downloadToken && download) download = { ...download, status: "failed", error: String(e) };
+        return;
+      }
+      if (token !== downloadToken || !download) return;
+      downloading = { release, entry };
+      download = { ...download, version: release.version, total: release.size ?? 0, stage: "downloading" };
+    }
     try {
       await api.startDownload(release);
     } catch (e) {
-      download = { ...download, status: "failed", error: String(e) };
+      if (token === downloadToken && download) download = { ...download, status: "failed", error: String(e) };
     }
   }
 
   async function resumeDownload() {
     if (!downloading || !download) return;
-    download = { ...download, status: "running", error: null };
-    let release = downloading.release;
-    // Microsoft's links expire after a day; fetch a fresh one for the same file.
-    if (downloading.entry.windows) {
-      try {
-        release = await api.resolveRelease(downloading.entry.id, release.language);
-        downloading = { ...downloading, release };
-      } catch (e) {
-        download = { ...download, status: "failed", error: String(e) };
-        return;
-      }
+    let { release, entry } = downloading;
+    // Resolve lazily if no link yet, or refresh short-lived Microsoft links before resuming.
+    // Static Microsoft CDN links (software-static.download.prss.microsoft.com) do not expire.
+    if (entry.windows && (!release.url || isExpiringMicrosoftUrl(release.url))) {
+      release = { ...release, url: "" };
     }
-    beginDownload(release, downloading.entry);
+    beginDownload(release, entry);
   }
 
   async function cancelDownload() {
-    if (download?.status === "running") {
+    if (download?.status === "running" && download.stage === "resolving") {
+      downloadToken++;
+      download = null;
+      downloading = null;
+    } else if (download?.status === "running") {
       await api.cancelDownload();
     } else if (downloading) {
-      await api.discardDownload(downloading.release).catch(() => {});
+      if (downloading.release.fileName) {
+        await api.discardDownload(downloading.release).catch(() => {});
+      }
       download = null;
       downloading = null;
     }

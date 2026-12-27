@@ -51,7 +51,6 @@
         class:unavailable={state.state === "error"}
         role="radio"
         aria-checked={selectedId === entry.id}
-        disabled={state.state === "error"}
         title={state.state === "error" ? state.error : undefined}
         onclick={() => (selectedId = entry.id)}
       >
@@ -74,6 +73,9 @@
   </div>
 
   <footer>
+    {#if selectedState?.state === "error"}
+      <div class="notice error"><Icon name="alert" size={16} /><span>{selectedState.error}</span></div>
+    {/if}
     {#if selected?.windows && release}
       <label class="language">
         <span>{t.catalogLanguage}</span>

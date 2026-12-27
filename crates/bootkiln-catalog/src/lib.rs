@@ -15,7 +15,7 @@ mod windows;
 use serde::Serialize;
 
 pub use download::{Stage, discard_partial, download};
-pub use windows::{WINDOWS_LANGUAGE_FALLBACK, default_windows_language};
+pub use windows::{WINDOWS_LANGUAGE_FALLBACK, default_windows_language, is_expiring_windows_url};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -78,8 +78,19 @@ pub struct Release {
     pub languages: Vec<String>,
 }
 
+/// Catalog preview for UI browsing. For Linux distros this resolves the release directly;
+/// for Windows it avoids Microsoft's rate-limited connector API until a download starts
+/// (leaving `url` empty until [`resolve`] is called, unless the static fallback was used).
+pub fn preview(id: &str, language: Option<&str>) -> Result<Release, Error> {
+    match id {
+        "windows11" => windows::windows11_preview(language.unwrap_or(WINDOWS_LANGUAGE_FALLBACK)),
+        _ => resolve(id, language),
+    }
+}
+
 /// Find the latest release of entry `id` on its official servers. `language` picks the
-/// Windows language (a name from [`Release::languages`]); `None` means English.
+/// Windows language (a name from [`Release::languages`] or a locale like `de-DE`); `None`
+/// means English.
 pub fn resolve(id: &str, language: Option<&str>) -> Result<Release, Error> {
     match id {
         "ubuntu" => linux::ubuntu(),

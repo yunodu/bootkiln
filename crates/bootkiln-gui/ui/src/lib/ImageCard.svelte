@@ -7,7 +7,7 @@
     version: string;
     color: string;
     status: "running" | "paused" | "failed";
-    stage: DownloadStage;
+    stage: DownloadStage | "resolving";
     done: number;
     total: number;
     error: string | null;
@@ -62,6 +62,8 @@
             {t.downloadPaused} · {t.downloadOf(bytes(download.done), bytes(download.total))}
           {:else if download.status === "failed"}
             {t.downloadFailed}
+          {:else if download.stage === "resolving"}
+            {t.downloadResolving}
           {:else if download.stage === "checking"}
             {t.downloadChecking}
           {:else}
@@ -70,7 +72,9 @@
         </span>
       </span>
       {#if download.status === "running"}
-        <button class="btn ghost" onclick={onPause}>{t.downloadPause}</button>
+        {#if download.stage !== "resolving"}
+          <button class="btn ghost" onclick={onPause}>{t.downloadPause}</button>
+        {/if}
       {:else}
         <button class="btn ghost" onclick={onResume}>
           {download.status === "failed" ? t.downloadRetry : t.downloadResume}
